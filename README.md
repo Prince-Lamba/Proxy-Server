@@ -24,36 +24,9 @@ This is a simple proxy server that implements Request Forwarding, Rate Limiting 
 
 # System Architecture
 
-```mermaid
-flowchart TD
-
-Client["Client"]
-
-Proxy["Proxy Server (Express)"]
-
-RateLimiter["Rate Limiter"]
-
-Redis["Redis Cache"]
-
-Memory["Memory Cache"]
-
-Target["Target Server"]
+![](./Pictures/Flowchart.png)
 
 
-Client --> Proxy
-
-Proxy --> RateLimiter
-
-RateLimiter --> Redis
-
-Redis --> Memory
-
-Memory --> Target
-
-Target --> Proxy
-
-Proxy --> Client
-```
 
 # Tech Stack Used
 
