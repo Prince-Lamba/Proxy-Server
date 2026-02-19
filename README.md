@@ -1,130 +1,102 @@
-# Proxy Server with Rate Limiting and Redis Caching
+# Proxy Server
 
-A high-performance **Node.js reverse proxy server** implementing **Redis caching, in-memory caching, and rate limiting** to improve performance and protect backend services.
+This is a simple proxy server that implements Request Forwarding, Rate Limiting & Caching to improve performance and protect backend services. This project demonstrates core backend concepts including proxy architecture, caching strategy, middleware design, and performance optimization.
 
-This project demonstrates core backend concepts including **proxy architecture, caching strategies, middleware design, and performance optimization**.
+# Project Functionality
 
----
+#### Reverse Proxy
 
-# Features
+- Forwards the client requests to the main server
+- Acts as intermediary between client and main server
+- Caches responses to improve performance
 
-## Reverse Proxy
+#### IP Based Rate Limiting
 
-- Forwards client requests to target server
-- Returns responses transparently
-- Acts as intermediary between client and backend
+- Limits the number of requests from a single IP Address.
+- Prevents abuse of API by putting cooldown.
 
----
+#### Caching
 
-## Rate Limiting
+- Uses Redis to cache responses and serve them
+- Improves response time
+- Reduces backend load
 
-Limits requests per client IP to prevent abuse.
 
-Configurable:
+# System Architecture
 
-- Time window
-- Request limit
-- Expiry cleanup
+```mermaid
+flowchart TD
 
-Returns **HTTP 429** when exceeded.
+Client["Client"]
 
----
+Proxy["Proxy Server (Express)"]
 
-## Redis Cache
+RateLimiter["Rate Limiter"]
 
-Production-grade caching using Redis.
+Redis["Redis Cache"]
 
-Benefits:
+Memory["Memory Cache"]
 
-- Faster response times
-- Reduced backend load
-- Distributed caching support
-- Automatic expiry using TTL
+Target["Target Server"]
 
----
 
-## In-Memory Cache
+Client --> Proxy
 
-Local server caching for quick access.
+Proxy --> RateLimiter
 
-Benefits:
+RateLimiter --> Redis
 
-- Ultra-fast access
-- Reduced network calls
-- Automatic cleanup
+Redis --> Memory
 
----
+Memory --> Target
 
-# Architecture
+Target --> Proxy
 
-```
-Client
-  │
-  ▼
-Proxy Server (Express)
-  │
-  ├── Rate Limiter
-  ├── Cache Layer
-  │     ├── Redis Cache
-  │     └── Memory Cache
-  │
-  ▼
-Target Server
+Proxy --> Client
 ```
 
----
+# Tech Stack Used
 
-# Project Structure
-
-```
-proxy-server/
-│
-├── components/
-│   ├── cache.js
-│   ├── redisCache.js
-│   ├── rate-limiter.js
-│   └── fetch-from-server.js
-│
-├── index.js
-├── test-server.js
-├── package.json
-├── .env.example
-└── README.md
-```
-
----
-
-# Tech Stack
-
+- Javascript
 - Node.js
 - Express.js
 - Redis
-- HTTP module
 
----
+# Concepts Used
 
-# Setup
+- Reverse Proxy
+- Caching
+- Rate limiting
+- Middleware Design
+- Performance Optimization
 
-## 1. Clone repository
+# Some Real-World Use Cases
+
+- API Gateway
+- Reverse Proxy
+- Backend caching layer
+- Microservices middleware
+
+
+# Installation and Setup
+
+#### 1. Clone repository
 
 ```
 git clone https://github.com/Prince-Lamba/Proxy-Server.git
 cd Proxy-Server
 ```
 
----
-
-## 2. Install dependencies
+#### 2. Install dependencies
 
 ```
 npm install
 ```
 
----
+#### 3. Configure environment
 
-## 3. Configure environment
-
-Create `.env` file:
+Create `.env` file and add the details mentioned in the `.env.example`
+For Example:
 
 ```
 TARGET_HOST=localhost
@@ -139,18 +111,9 @@ CLEAN_UP_TIME=10
 
 REDIS_URL=redis://127.0.0.1:6379
 ```
+### Note : Make sure redis is up and running on the url
 
----
-
-## 4. Start Redis
-
-```
-redis-server
-```
-
----
-
-## 5. Start test backend server
+#### 5. Start test backend server
 
 ```
 node test-server.js
@@ -162,9 +125,7 @@ Runs on:
 http://localhost:5000
 ```
 
----
-
-## 6. Start proxy server
+#### 6. Start proxy server
 
 ```
 node index.js
@@ -176,8 +137,6 @@ Runs on:
 http://localhost:3000
 ```
 
----
-
 # Usage
 
 Request:
@@ -186,41 +145,19 @@ Request:
 http://localhost:3000/api/data
 ```
 
-First request → fetched from backend  
-Subsequent requests → served from cache
+First request is fetched from backend and will take more time.
+Subsequent requests are then served from cache, improving the response time.
 
----
+# Demo Example
 
-# Example
+First request sent to the server (Response time : 5sec)
 
-Without cache:
+![](./Pictures/Request_1.png)
 
-```
-~5000 ms
-```
+Second request sent to the server (Response time : 5ms)
 
-With cache:
+![](./Pictures/Request_2.png)
 
-```
-~5 ms
-```
+Logs
 
----
-
-# Concepts Demonstrated
-
-- Reverse proxy implementation
-- Redis caching
-- In-memory caching
-- Rate limiting
-- Express middleware architecture
-- Backend performance optimization
-
----
-
-# Real-World Use Cases
-
-- API Gateway
-- Reverse Proxy
-- Backend caching layer
-- Microservices middleware
+![](./Pictures/Terminal.png)
